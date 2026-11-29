@@ -8,7 +8,7 @@ DDDifferentialNB4HubController::DDDifferentialNB4HubController(const rclcpp::Nod
     this->declare_parameter<std::string>("sbusrc_read_topic", "/sbus_rc");
     this->declare_parameter<std::string>("chassis_control_write_topic", "/chassis_command");
     this->declare_parameter<double>("max_chassis_speed", 1.5);
-    this->declare_parameter<double>("max_chassis_spin_speed", 2.0);
+    this->declare_parameter<double>("max_chassis_spin_speed", 1.0);
     this->declare_parameter<int64_t>("rc_mid_value", NB4RCConstants::MID_VALUE);
     this->declare_parameter<double>("rc_scale", NB4RCConstants::SCALE);
     this->declare_parameter<int64_t>("rc_deadband", 30);
@@ -130,12 +130,20 @@ rcl_interfaces::msg::SetParametersResult DDDifferentialNB4HubController::paramet
 
 double DDDifferentialNB4HubController::apply_deadband(const int16_t channel_val) const
 {
-    const int16_t diff = static_cast<int16_t>(channel_val - rc_mid_value_);
-    if (std::abs(diff) < rc_deadband_)
+    const double diff = static_cast<double>(channel_val) - static_cast<double>(rc_mid_value_);
+    const double abs_diff = std::abs(diff);
+    const double deadband = static_cast<double>(rc_deadband_);
+    if (abs_diff <= deadband)
     {
         return 0.0;
     }
-    const double normalized = static_cast<double>(diff) / rc_scale_;
+    const double effective_range = rc_scale_ - deadband;
+    if (effective_range <= 0.0)
+    {
+        return 0.0;
+    }
+    const double sign = diff > 0.0 ? 1.0 : -1.0;
+    const double normalized = sign * (abs_diff - deadband) / effective_range;
     return std::clamp(normalized, -1.0, 1.0);
 }
 

@@ -21,7 +21,7 @@
 | `sbusrc_read_topic` | string | `/sbus_rc` | 订阅 S.BUS 遥控话题 |
 | `chassis_control_write_topic` | string | `/chassis_command` | 发布底盘控制指令话题 |
 | `max_chassis_speed` | double | `1.5` | 最大线速度（m/s，对应 30cm 轮径 M1502E_111 额定 95 rpm 约 1.49 m/s） |
-| `max_chassis_spin_speed` | double | `2.0` | 最大转向角速度（rad/s） |
+| `max_chassis_spin_speed` | double | `1.0` | 最大转向角速度（rad/s） |
 | `rc_mid_value` | int64 | `992` | 通道中位值 |
 | `rc_scale` | double | `819.0` | 通道半行程缩放系数 |
 | `rc_deadband` | int64 | `30` | 摇杆/手轮死区 |
@@ -36,6 +36,10 @@ cd /home/aerialstewart/Differential_drive_robot_ws
 colcon build --packages-select chassis_controllers hub_controllers
 source install/setup.bash
 
+# 一键启动差速底盘控制器与 NB4+ Hub 控制器
+ros2 launch hub_controllers dd_differential_nb4.launch.py
+
+# 或分终端单独启动：
 # 终端 1：启动差速底盘控制器
 ros2 run chassis_controllers dd_differential_chassis_controller
 

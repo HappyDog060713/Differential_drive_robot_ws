@@ -44,7 +44,7 @@ private:
     std::string chassis_control_write_topic_{"/chassis_command"};
 
     double max_chassis_speed_{1.5};
-    double max_chassis_spin_speed_{2.0};
+    double max_chassis_spin_speed_{1.0};
     int16_t rc_mid_value_{NB4RCConstants::MID_VALUE};
     double rc_scale_{NB4RCConstants::SCALE};
     int16_t rc_deadband_{30};
